@@ -1,47 +1,42 @@
-# Option Pricing in Leading European Banks
+# What an option price is made of
 
-**How close does Black-Scholes get to the market?**
-This project prices options on six of Europe's largest banks, measures their risk sensitivities, rebuilds their volatility from market prices and then puts the theory side by side with real market valuations (2023 data).
+Live option quotes of six European banks against the Black-Scholes formula: Santander, BBVA, ING, Deutsche Bank, Barclays and UBS. What volatility does the market ask for, and how does it compare with what the shares have done?
 
-**[Open the pricing report →](https://edoardoterra.github.io/Option-Pricing/Pricing%20Analysis%20of%20Options%20in%20Leading%20European%20Banks.html)**
-&nbsp;&nbsp;·&nbsp;&nbsp;
-**[Open the theory vs market report →](https://edoardoterra.github.io/Option-Pricing/Comparison%20between%20theoretical%20pricing%20of%20options%20and%20real%20markets%20valuation%20.html)**
+**[Read the report →](https://edoardoterra.github.io/Option-Pricing/)**
 
-**Banks covered:** Intesa Sanpaolo · UniCredit · Santander · BBVA · Crédit Agricole · BNP Paribas
+## It updates itself
 
-## What's inside
+Every weekday, while New York is open, a workflow downloads the quotes, runs the tests, writes the report and publishes it. If the market is closed nothing changes. If something fails, the last good report stays online and an issue opens here.
 
-| Step | Method |
-|---|---|
-| **Pricing** | Black-Scholes closed-form prices for European calls and puts |
-| **Risk** | The Greeks: Delta, Gamma, Vega, Theta and Rho |
-| **Implied volatility** | Newton-Raphson inversion of Black-Scholes, using Vega as the derivative |
-| **Local volatility** | A volatility surface built with finite differences, interpolated with SciPy and plotted in 3D |
-| **Reality check** | Market call prices and at-the-money strikes over time, compared with the theoretical values |
-
-## The model
-
-$$C = S_0\,N(d_1) - K e^{-rT} N(d_2) \qquad\qquad P = K e^{-rT} N(-d_2) - S_0\,N(-d_1)$$
-
-$$d_1 = \frac{\ln(S_0/K) + \left(r + \frac{1}{2}\sigma^2\right)T}{\sigma\sqrt{T}} \qquad\qquad d_2 = d_1 - \sigma\sqrt{T}$$
-
-## Files
+Each run adds a line per bank to `data/diary.csv`: implied volatility, past volatility, slope, typical miss. When the options expire, the report compares what the market feared with what happened.
 
 | File | Content |
 |---|---|
-| `Pricing Analysis of Options in Leading European Banks.html` | Pricing, Greeks, implied and local volatility |
-| `Comparison between theoretical pricing of options and real markets valuation .html` | Theoretical against market prices for the six banks |
+| `quotes.py` | Downloads quotes, share prices and the short rate from Yahoo Finance |
+| `pricing.py` | The formulas: prices, Greeks, implied volatility, local volatility |
+| `market.py` | Cleans the quotes, finds the forward price, measures the gap, keeps the diary |
+| `build.py` | Writes the report, numbers and sentences |
+| `tests/` | Textbook prices, put-call parity, sensitivities, volatilities on cases with a known answer, the download |
 
-Both files are exported Jupyter notebooks, with code, charts and results on a single page. Use the report links above to read them in the browser.
+```
+pip install -r requirements.txt
+python build.py
+python -m pytest
+```
 
-## Built with
+## What changed from the first version
 
-Python · pandas · NumPy · SciPy · matplotlib · Jupyter
+- **Data** came from a Bloomberg workbook of 2023 that nobody else could open. Now they are online and always current. The banks changed with them: these six have options in New York with free quotes, which Intesa Sanpaolo, UniCredit, BNP Paribas and Crédit Agricole do not.
+- **Implied volatility** was worked out from the model's own prices, and Newton's method ran away on some strikes. It now takes market prices, uses a method that cannot diverge, and returns nothing when a price is impossible.
+- **Local volatility** left out the interest-rate term, and showed 44% to 48% where the answer was 41.6%.
+- **The gap** between model and market was shown but never measured. Now it is.
+
+## Limits
+
+Black-Scholes assumes European options and constant volatility. These options can be exercised early. Quotes come from an unofficial, free source and can be late or wrong: wide, one-sided and crossed quotes are left out.
 
 ## Disclaimer
 
-This is a personal project. The views, code, and opinions expressed here are my own and do not represent those of my current or past employers.
+This is a personal project. The views, code, and opinions expressed here are my own and do not represent those of my current or past employers. It is not investment advice.
 
----
-
-Made by **Edoardo Terra** · [edoardoterra.com](https://edoardoterra.com) · [LinkedIn](https://www.linkedin.com/in/edoardo-t-893473178) · [More projects](https://github.com/edoardoterra)
+Made by **Edoardo Terra** · [edoardoterra.com](https://edoardoterra.com) · [LinkedIn](https://www.linkedin.com/in/edoardo-t-893473178)
